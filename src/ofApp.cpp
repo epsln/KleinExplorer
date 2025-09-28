@@ -7,6 +7,7 @@
 
 void ofApp::setup(){
 	menu = new ofxDatGui( ofxDatGuiAnchor::TOP_LEFT );
+	//ofSetLogLevel(OF_LOG_VERBOSE);
 
 	vector<string> recipes = {"Grandma Recipe", "Grandma Special Recipe",  "Maskit Recipe", "Jorgensen Recipe", "From Special Fraction"};
 	menu -> addDropdown("Recipe", recipes) -> select(0); 
@@ -20,8 +21,8 @@ void ofApp::setup(){
 
 	menu -> addTextInput("Special Fraction Numerator", "1") -> setVisible(false);
 	menu -> addTextInput("Special Fraction Denominator", "1") -> setVisible(false);
-	menu -> addSlider("Maximum Depth", 5, 1000, max_d);
-	menu -> addSlider("Epsilon", 0.001, 0.1, epsilon);
+	menu -> addSlider("Maximum Depth", 3, 5000, max_d);
+	menu -> addSlider("Epsilon", -5, -1, epsilon);
 	menu -> addToggle("Real Time Mode");
 	menu -> addButton("Save Image");
 	menu -> addButton("Compute !");
@@ -34,12 +35,11 @@ void ofApp::setup(){
 
 
 	const complex<float> i(0.0, 1.0);
-	spe_fract = Fraction(1, 1);
+	spe_fract = Fraction(1, 2);
 
-	//kfm = getGeneratorsFromFraction(spe_fract);
-	ke = KleinExplorer(10, .1, kfm);
+	kfm = KleinFractalModel(generators, spe_fract);
+	ke = KleinExplorer(50, .01, kfm);
 	img.grabScreen(0,0,ofGetWidth(),ofGetHeight());
-
 }
 
 void ofApp::draw(){
@@ -79,6 +79,7 @@ void ofApp::onTextInputEvent(ofxDatGuiTextInputEvent e){
 			int num = stoi(menu -> getTextInput("special fraction numerator") -> getText());
 			int den = stoi(menu -> getTextInput("special fraction denominator") -> getText());
 			spe_fract = Fraction(num, den);
+			getGeneratorsFromFraction(generators, spe_fract);
 		}
 		else{
 			ofLog(OF_LOG_WARNING, "Invalid input, must be a number");
@@ -146,8 +147,8 @@ void ofApp::onDropdownEvent(ofxDatGuiDropdownEvent e){
 			menu -> getSlider("tb (imag part)") -> setVisible(true);
 			menu -> getSlider("tab (real part)") -> setVisible(false);
 			menu -> getSlider("tab (imag part)") -> setVisible(false);
-			menu -> getTextInput("special fraction numerator") -> setVisible(true);
-			menu -> getTextInput("special fraction denominator") -> setVisible(true);
+			menu -> getTextInput("special fraction numerator") -> setVisible(false);
+			menu -> getTextInput("special fraction denominator") -> setVisible(false);
 			break;
 		case 4:
 			menu -> getSlider("ta (real part)") -> setVisible(false);
@@ -181,7 +182,7 @@ void ofApp::onSliderEvent(ofxDatGuiSliderEvent e){
 	if (e.target->is("tab (imag part)"))
 		tab = e.target->getValue() * i + real(ta);
 
-	ke.set_compute_params(max_d, epsilon);
+	ke.set_compute_params(max_d, pow(10, epsilon));
 	switch(currentRecipeIndex){
 		case 0:
 			grandmaRecipe(ta, tb, generators);
@@ -190,10 +191,10 @@ void ofApp::onSliderEvent(ofxDatGuiSliderEvent e){
 			grandmaSpecialRecipe(ta, tb, tab, generators);
 			break;
 		case 2:
-			jorgensen(ta, tb, generators);
+			maskitRecipe(ta, generators);
 			break;
 		case 3:
-			maskitRecipe(ta, generators);
+			jorgensen(ta, tb, generators);
 			break;
 		case 4:
 			getGeneratorsFromFraction(generators, spe_fract);

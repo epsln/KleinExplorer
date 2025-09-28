@@ -24,7 +24,7 @@ class ofApp : public ofBaseApp{
 		KleinFractalModel kfm;
 		KleinExplorer ke;
 
-		complex<float> center = 0;;
+		complex<float> center = 0;
 		float zoom = 1;
 
 		int max_d = 10;

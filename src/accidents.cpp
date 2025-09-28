@@ -11,7 +11,7 @@
 
 using namespace std;
 
-complex<float> tracePoly(Fraction f, complex<float> ta, complex<float> tB, complex<float> taB){
+complex<double> tracePoly(Fraction f, complex<double> ta, complex<double> tB, complex<double> taB){
 	//Implementation of the trace recursion algo from pp. 286
 	if (f.p == 0 && f.q == 1) return ta;
 	else if (f.p== 1 && f.q== 0){
@@ -22,7 +22,7 @@ complex<float> tracePoly(Fraction f, complex<float> ta, complex<float> tB, compl
 	long int p1, p2, p3;
 	long int q1, q2, q3;
 
-	complex<float> tr_u, tr_v, tr_uv, temp;
+	complex<double> tr_u, tr_v, tr_uv, temp;
 
 	p1 = 0;
 	q1 = 1;
@@ -106,10 +106,10 @@ void makeFiboSeq(int n, vector<Fraction> &fractionArr){
 	}
 }
 
-void makeContinuedFraction(int lengthArr, float realNum, vector<Fraction> fractionArr){
+void makeContinuedFraction(int lengthArr, double realNum, vector<Fraction> fractionArr){
 	//Creates an array filed with the continued fraction approximation of realNum
-	float intPart;
-	float reciprocal, num, denum, temp;
+	double intPart;
+	double reciprocal, num, denum, temp;
 	int fractTerms[lengthArr + 1];//Array to hold the values of the denominator of the continued fraction
 	if (realNum == 1){
 		fractionArr.push_back({1, 1});
@@ -178,37 +178,40 @@ void getSpecialWordFromFract(vector<int> &specialWord, Fraction fraction){
 
 	num = fraction.q + fraction.p - 1;
 	reverse(specialWord.begin(), specialWord.end());
+
 }
 
-void getTraceFromFract(complex<float> *pz0, Fraction fraction){
+void getTraceFromFract(complex<double> *pz0, Fraction fraction){
 	//Get the trace of a particular fraction following each farey neighbor
-	const complex<float> i(0.0, 1.0);
+	const complex<double> i(0.0, 1.0);
 	Fraction f1 = {0, 1};
 	Fraction f2 = {1, fraction.q};
 	Fraction f2_prev = f2;
-	*pz0 = (float)2 * i;
+	*pz0 = (double)2 * i;
+	if (fraction.p == 0 && fraction.q == 1) return;
 	newtonSolver(pz0, f1);
-	while(fraction.p != f2.p || fraction.q != f2.q){
+	do{
+		ofLog(OF_LOG_NOTICE, "fract: %d/%d f2: %d/%d", fraction.p, fraction.q, f2.p, f2.q); 
 		newtonSolver(pz0, f2);
 		f2 = getNextFareyElem(fraction.q, f1, f2);
 		f1 = f2_prev;
 		f2_prev = f2;
-	}
+	}while(fraction.p != f2.p && fraction.q != f2.q);
 }
 
-complex<float> traceEqn(Fraction fraction, complex<float> mu){
-	const complex<float> i(0.0, 1.0);
-	return (tracePoly(fraction, -i*mu, 2, -i * mu + (float)2 * i) - (float)2);
+complex<double> traceEqn(Fraction fraction, complex<double> mu){
+	const complex<double> i(0.0, 1.0);
+	return (tracePoly(fraction, -i*mu, 2, -i * mu + (double)2 * i) - (double)2);
 }
 
-void newtonSolver(complex<float> *pz0, Fraction fraction){
-	const complex<float> I(0.0, 1.0);
-	int maxiter = 10000;
-	complex<float> z = *pz0;
-	float epsilon = 0.0001;
-	complex<float> realVal, imagVal, deriv;
-	complex<float> traceEqVal;
-	complex<float> b;
+void newtonSolver(complex<double> *pz0, Fraction fraction){
+	const complex<double> I(0.0, 1.0);
+	int maxiter = 100000;
+	complex<double> z = *pz0;
+	double epsilon = 0.00001;
+	complex<double> realVal, imagVal, deriv;
+	complex<double> traceEqVal;
+	complex<double> b;
 
 	//Carefull, without a imaginary part, newton doesnt converge !
 	if (imag(*pz0) == 0)
@@ -220,28 +223,28 @@ void newtonSolver(complex<float> *pz0, Fraction fraction){
 	}
 	for (int i = 0; i < maxiter; i++){
 		//Compute the complex derivate using a simple finite differences scheme on real and imag axis
-		realVal = (traceEqn(fraction, z + epsilon)     - traceEqn(fraction, z - epsilon))/((float)2 * epsilon);
-		imagVal = (traceEqn(fraction, z + epsilon * I) - traceEqn(fraction, z - epsilon * I))/((float)2 * epsilon * I);
-		deriv = (realVal + imagVal)/(float)2;
+		realVal = (traceEqn(fraction, z + epsilon)     - traceEqn(fraction, z - epsilon))/((double)2 * epsilon);
+		imagVal = (traceEqn(fraction, z + epsilon * I) - traceEqn(fraction, z - epsilon * I))/((double)2 * epsilon * I);
+		deriv = (realVal + imagVal)/(double)2;
 		
 		//Update the guess 	
 		traceEqVal = traceEqn(fraction, z);
 		z = z - traceEqVal/deriv;
-		if (abs(traceEqVal) <= 1E-4)
+		if (abs(traceEqVal) <= 1E-5)
 			return;
 		else
 			*pz0 = z;
 	}
-	ofLog(OF_LOG_FATAL_ERROR, "Newton method failed! Not converging after %d iterations. Last value: %f %f\n", maxiter, real(z), imag(z));
+	ofLog(OF_LOG_FATAL_ERROR, "Newton method failed! Not converging after %d iterations. Last value: %f %f (traceEq: %f %f)\n", maxiter, real(z), imag(z), real(traceEqVal), imag(traceEqVal));
 	exit(-1);
 }
 
 void getGeneratorsFromFraction(MobiusT* generators, Fraction f){
-	const complex<float> i(0.0, 1.0);
+	const complex<double> i(0.0, 1.0);
 	vector<int> specialWord;
-	complex<float> z;
-	complex<float> *pz = &z;
+	complex<double> z = (double)2 * i;
+	complex<double> *pz = &z;
 	getSpecialWordFromFract(specialWord, f);
 	getTraceFromFract(pz, f);
-	grandmaRecipe(-i * z, 2, generators);
-}
+	ofLog(OF_LOG_NOTICE, "z = %f %f (u = %f %f)", real(-i * z), imag(-i * z), real(z), imag(z));
+	jorgensen(-i *z, 2, generators); }

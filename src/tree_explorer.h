@@ -23,14 +23,14 @@ class KleinExplorer{
 	vector<int> state;
 
 	//Default FSA for now
-	int FSA[5][4] = {{1, 2, 3, 4}, {1, 2, 0, 4}, {1, 2, 3, 0}, {0, 2, 3, 4}, {1, 0, 3, 4}};
+	int FSA[5][4] = {{1, 2, 3, 4}, {1, 0, 3, 4}, {0, 2, 3, 4}, {1, 2, 3, 0}, {1, 2, 0, 4}};
 	vector<MobiusT> words;
-	vector<vector<complex<float>>> fixedPoints;
+	vector<vector<complex<double>>> fixedPoints;
 
-	float viewbox_xmin = -1;
-	float viewbox_xmax =  1;
-	float viewbox_ymin = -1;
-	float viewbox_ymax =  1;
+	float viewbox_xmin = -1.1;
+	float viewbox_xmax =  1.1;
+	float viewbox_ymin = -1.1;
+	float viewbox_ymax =  1.1;
 
 	public:
 		KleinExplorer();

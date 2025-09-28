@@ -12,7 +12,7 @@ class KleinFractalModel{
 
 	public:
 		MobiusT generators[4];
-		vector<vector<complex<float>>> fixedPoints;
+		vector<vector<complex<double>>> fixedPoints;
 		KleinFractalModel(MobiusT gen[4], Fraction spe_fract);	
 		KleinFractalModel();	
 		
