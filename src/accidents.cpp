@@ -189,14 +189,15 @@ void getTraceFromFract(complex<double> *pz0, Fraction fraction){
 	Fraction f2_prev = f2;
 	*pz0 = (double)2 * i;
 	if (fraction.p == 0 && fraction.q == 1) return;
-	newtonSolver(pz0, f1);
+	newtonSolver(pz0, f2);
+	if (fraction.p == 1) return;
 	do{
-		ofLog(OF_LOG_NOTICE, "fract: %d/%d f2: %d/%d", fraction.p, fraction.q, f2.p, f2.q); 
-		newtonSolver(pz0, f2);
 		f2 = getNextFareyElem(fraction.q, f1, f2);
 		f1 = f2_prev;
 		f2_prev = f2;
-	}while(fraction.p != f2.p && fraction.q != f2.q);
+		newtonSolver(pz0, f2);
+		ofLog(OF_LOG_NOTICE, "fract: %d/%d f2: %d/%d, cond: %d", fraction.p, fraction.q, f2.p, f2.q, fraction.p != f2.p && fraction.q != f2.q); 
+	}while(fraction.p != f2.p || fraction.q != f2.q);
 }
 
 complex<double> traceEqn(Fraction fraction, complex<double> mu){
@@ -208,7 +209,7 @@ void newtonSolver(complex<double> *pz0, Fraction fraction){
 	const complex<double> I(0.0, 1.0);
 	int maxiter = 100000;
 	complex<double> z = *pz0;
-	double epsilon = 0.00001;
+	double epsilon = 0.00000001;
 	complex<double> realVal, imagVal, deriv;
 	complex<double> traceEqVal;
 	complex<double> b;
@@ -230,7 +231,7 @@ void newtonSolver(complex<double> *pz0, Fraction fraction){
 		//Update the guess 	
 		traceEqVal = traceEqn(fraction, z);
 		z = z - traceEqVal/deriv;
-		if (abs(traceEqVal) <= 1E-5)
+		if (abs(traceEqVal) <= 1E-8)
 			return;
 		else
 			*pz0 = z;
@@ -247,4 +248,5 @@ void getGeneratorsFromFraction(MobiusT* generators, Fraction f){
 	getSpecialWordFromFract(specialWord, f);
 	getTraceFromFract(pz, f);
 	ofLog(OF_LOG_NOTICE, "z = %f %f (u = %f %f)", real(-i * z), imag(-i * z), real(z), imag(z));
-	jorgensen(-i *z, 2, generators); }
+	grandmaRecipe(z * -i, 2, generators); }
+	//maskitRecipe(z, generators); }
