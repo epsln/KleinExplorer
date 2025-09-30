@@ -42,14 +42,16 @@ int KleinExplorer::get_left_gen(){
 }
 
 int KleinExplorer::branch_terminated(){
-	if (level >= max_depth)
+	ofLog(OF_LOG_VERBOSE, "Branch termination @ level: %d", level) ;
+	if (level >= max_depth){
+		ofLog(OF_LOG_VERBOSE, "Hit max depth ") ;
 		return 1;
+	}
 
 	int idx_gen = tag[level];
 
 	vector<complex<double>> compare_arr;
 
-	ofLog(OF_LOG_VERBOSE, "Branch termination @ level: %d", level) ;
 	print_word();
 	words[level].print();
 
@@ -75,8 +77,8 @@ int KleinExplorer::branch_terminated(){
 		y0 = ofMap(imag(compare_arr[i]), viewbox_ymin, viewbox_ymax, 0, ofGetHeight());
 		x1 = ofMap(real(compare_arr[i + 1]), viewbox_xmin * aspect_ratio, viewbox_xmax * aspect_ratio, 0, ofGetWidth());
 		y1 = ofMap(imag(compare_arr[i + 1]), viewbox_ymin, viewbox_ymax, 0, ofGetHeight());
+		ofLog(OF_LOG_VERBOSE, "Line: [%f %f] -> [%f %f]",x0, y0, x1, y1);
 
-		ofLog(OF_LOG_VERBOSE, "Line [%f %f] -> [%f %f]", x0, y0, x1, y1); 
 		ofDrawLine(x0, y0, x1, y1);
 	}
 
@@ -159,7 +161,6 @@ void KleinExplorer::compute(){
 		}
 
 		turn_forward_move();
-
 	}
 
 }
