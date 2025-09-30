@@ -7,7 +7,6 @@
 
 void ofApp::setup(){
 	menu = new ofxDatGui( ofxDatGuiAnchor::TOP_LEFT );
-	//ofSetLogLevel(OF_LOG_VERBOSE);
 
 	vector<string> recipes = {"Grandma Recipe", "Grandma Special Recipe",  "Maskit Recipe", "Jorgensen Recipe", "From Special Fraction"};
 	menu -> addDropdown("Recipe", recipes) -> select(0); 
@@ -24,6 +23,7 @@ void ofApp::setup(){
 	menu -> addSlider("Maximum Depth", 3, 5000, max_d);
 	menu -> addSlider("Epsilon", -5, -1, epsilon);
 	menu -> addToggle("Real Time Mode");
+	menu -> addToggle("Debug Mode");
 	menu -> addButton("Save Image");
 	menu -> addButton("Compute !");
 
@@ -65,8 +65,17 @@ void ofApp::keyPressed(int key){
 }
 
 void ofApp::onToggleEvent(ofxDatGuiToggleEvent e){
-	realTimeMode = e.checked;
-	menu -> getButton("compute !") -> setVisible(!e.checked);
+	if (e.target -> is("real time mode")){
+		realTimeMode = e.checked;
+		menu -> getButton("compute !") -> setVisible(!e.checked);
+	}
+	if (e.target -> is("debug mode")){
+		debugMode = e.checked;
+		if (debugMode)
+			ofSetLogLevel(OF_LOG_VERBOSE);
+		else
+			ofSetLogLevel(OF_LOG_NOTICE);
+		}
 }
 
 bool isNumber(const std::string &s) {
@@ -207,4 +216,5 @@ void ofApp::onSliderEvent(ofxDatGuiSliderEvent e){
 		ke.compute();
 		img.grabScreen(0,0,ofGetWidth(),ofGetHeight());
 	}
+
 }

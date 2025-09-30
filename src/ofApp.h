@@ -17,6 +17,7 @@ class ofApp : public ofBaseApp{
 
 		int currentRecipeIndex = 0;
 		bool realTimeMode = false;
+		bool debugMode = false;
 		
 		complex<float> ta, tb, tab;
 		MobiusT generators[4];
