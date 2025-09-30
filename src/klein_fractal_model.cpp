@@ -40,7 +40,10 @@ void KleinFractalModel::compute_fixed_points(){
 	reverse(special_word.begin(), special_word.end());
 
 	for (int i = 0; i < special_word.size(); i++){
-		special_word_inv.push_back((special_word[i] + 2) % 4);
+		if (special_word[i] == 0)
+			special_word_inv.push_back(1);
+		if (special_word[i] == 3)
+			special_word_inv.push_back(2);
 
 	}
 	
@@ -58,9 +61,9 @@ void KleinFractalModel::compute_fixed_points(){
 	special_words.push_back({0});
 	special_words.push_back({1});
 	special_words.push_back({2});
+special_words.push_back(special_word);
+special_words.push_back(special_word_inv);
 	special_words.push_back({3});
-//special_words.push_back(special_word);
-//special_words.push_back(special_word_inv);
 	special_words.push_back({3, 1, 2, 0});
 
 	int idx_gen;
@@ -68,6 +71,7 @@ void KleinFractalModel::compute_fixed_points(){
 	generators[1].print();
 	generators[2].print();
 	generators[3].print();
+	ofLog(OF_LOG_VERBOSE, "\n"); 
 
 	for (auto word: special_words){
 		for (int i = 0; i < word.size(); i++){
