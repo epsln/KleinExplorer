@@ -111,7 +111,8 @@ void ofApp::onButtonEvent(ofxDatGuiButtonEvent e){
 		img.grabScreen(0,0,ofGetWidth(),ofGetHeight());
 	}
 	else if (e.target->is("save image")){
-		img.save("img.jpg");
+		std::string name = std::to_string(std::time(0));  
+		img.save(name + ".jpg");
 	}
 }
 
