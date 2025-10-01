@@ -77,7 +77,7 @@ int KleinExplorer::branch_terminated(){
 		y0 = ofMap(imag(compare_arr[i]), viewbox_ymin, viewbox_ymax, 0, ofGetHeight());
 		x1 = ofMap(real(compare_arr[i + 1]), viewbox_xmin * aspect_ratio, viewbox_xmax * aspect_ratio, 0, ofGetWidth());
 		y1 = ofMap(imag(compare_arr[i + 1]), viewbox_ymin, viewbox_ymax, 0, ofGetHeight());
-		ofLog(OF_LOG_VERBOSE, "Line: [%f %f] -> [%f %f]",x0, y0, x1, y1);
+		ofLog(OF_LOG_VERBOSE, "Line: [%.0f %.0f] -> [%.0f %.0f] (%d)", x0, y0, x1, y1, idx_gen);
 
 		ofDrawLine(x0, y0, x1, y1);
 	}
