@@ -5,6 +5,9 @@
 
 #include "tree_explorer.h"
 
+#include "ThreadPool.h"
+#include <glm/glm.hpp>
+
 class ofApp : public ofBaseApp{
 
 	public:

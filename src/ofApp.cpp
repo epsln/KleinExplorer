@@ -23,6 +23,7 @@ void ofApp::setup(){
 	menu -> addSlider("Maximum Depth", 3, 5000, max_d);
 	menu -> addSlider("Epsilon", -5, -1, epsilon);
 	menu -> addToggle("Real Time Mode");
+	menu -> addToggle("Band Transform");
 	menu -> addToggle("Debug Mode");
 	menu -> addButton("Save Image");
 	menu -> addButton("Compute !");
@@ -60,7 +61,9 @@ void ofApp::keyPressed(int key){
 		zoom -= .1;
 	if (key == 'e')
 		zoom += .1;
-
+	if (key == ' ')
+		epsilon -= .1;
+	ke.set_compute_params(max_d, pow(10, epsilon));
 	ke.set_coords(center, zoom);
 }
 
@@ -68,6 +71,11 @@ void ofApp::onToggleEvent(ofxDatGuiToggleEvent e){
 	if (e.target -> is("real time mode")){
 		realTimeMode = e.checked;
 		menu -> getButton("compute !") -> setVisible(!e.checked);
+	}
+	if (e.target -> is("band transform")){
+
+		ofLog(OF_LOG_NOTICE, "YO");
+		ke.set_band_transform(e.checked);
 	}
 	if (e.target -> is("debug mode")){
 		debugMode = e.checked;
@@ -98,7 +106,7 @@ void ofApp::onTextInputEvent(ofxDatGuiTextInputEvent e){
 	if (realTimeMode){
 		kfm = KleinFractalModel(generators, spe_fract);
 		ke.set_klein_model(kfm);
-		ke.compute();
+		ke.draw();
 		img.grabScreen(0,0,ofGetWidth(),ofGetHeight());
 	}
 }
@@ -107,7 +115,7 @@ void ofApp::onButtonEvent(ofxDatGuiButtonEvent e){
 	if (e.target -> is("compute !")){
 		kfm = KleinFractalModel(generators, spe_fract);
 		ke.set_klein_model(kfm);
-		ke.compute();
+		ke.draw();
 		img.grabScreen(0,0,ofGetWidth(),ofGetHeight());
 	}
 	else if (e.target->is("save image")){
@@ -214,7 +222,7 @@ void ofApp::onSliderEvent(ofxDatGuiSliderEvent e){
 	if (realTimeMode){
 		kfm = KleinFractalModel(generators, spe_fract);
 		ke.set_klein_model(kfm);
-		ke.compute();
+		ke.draw();
 		img.grabScreen(0,0,ofGetWidth(),ofGetHeight());
 	}
 
