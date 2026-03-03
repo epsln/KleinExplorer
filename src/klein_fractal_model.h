@@ -9,6 +9,7 @@ using namespace std;
 
 class KleinFractalModel{
   Fraction special_fract;
+	bool bands_mode = false;
 
 	public:
 		MobiusT generators[4];
