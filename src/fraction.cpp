@@ -6,6 +6,7 @@ Fraction::Fraction(){}
 Fraction::Fraction(int p_, int q_){
 	p = p_;
 	q = q_;
+	simplify();
 }
 
 Fraction Fraction::add(Fraction f){
