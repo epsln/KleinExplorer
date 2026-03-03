@@ -31,6 +31,7 @@ MobiusT MobiusT::compose(MobiusT m){
 	b_n = a * m.b + b * m.d;
 	c_n = c * m.a + d * m.c;
 	d_n = c * m.b + d * m.d;
+	
 	return MobiusT(a_n, b_n, c_n, d_n);
 }
 
@@ -40,9 +41,9 @@ complex<double> MobiusT::compute_fixed_points(){
 	}
 	complex<double> k = pow(((a + d) + sqrt(pow((a + d), 2) - (double)4))/(double)2, 2);
 	if (abs(k) > 1)
-		return (a - d + sqrt(pow(d - a, 2) + double(4) * b * c))/(double(2) * c); 
+		return (a - d + sqrt(pow(d + a, 2) - double(4) * (a * d -  b * c)))/(double(2) * c); 
 	else
-		return (a - d - sqrt(pow(d - a, 2) + double(4) * b * c))/(double(2) * c); 
+		return (a - d - sqrt(pow(d + a, 2) - double(4) * (a * d - b * c)))/(double(2) * c); 
 }
 
 MobiusT MobiusT::inverse(){
